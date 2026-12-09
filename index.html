@@ -465,6 +465,25 @@ buildWall();
 </script>
 <style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
 <script>
+/* iOS 音訊解鎖：首次觸控頁面任意處即建立並激活 AudioContext（播放無聲缓冲），
+   避免 iOS Safari 在第一次抽卡時因解鎖不及格而無聲。 */
+(function(){
+  function unlock(){
+    try{
+      var ac=audio();
+      if(ac.state==="suspended") ac.resume();
+      var b=ac.createBuffer(1,1,ac.sampleRate);
+      var s=ac.createBufferSource();
+      s.buffer=b; s.connect(ac.destination); s.start(0);
+    }catch(e){}
+    document.removeEventListener("pointerdown",unlock,true);
+    document.removeEventListener("touchend",unlock,true);
+  }
+  document.addEventListener("pointerdown",unlock,true);
+  document.addEventListener("touchend",unlock,true);
+})();
+</script>
+<script>
 /* 防複製障礙層：封鎖右鍵、選取、拖曳、複製與常見存檔/檢視原始碼/開發者工具快捷鍵。
    注意：前端頁面內容技術上仍可被刻意提取，此為 deterrent（威懾）而非加密保護。 */
 (function(){
